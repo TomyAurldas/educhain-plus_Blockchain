@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>EduChain+ — Admin Dashboard</title>
+  <style>
+   body {
+  font-family: 'Poppins', sans-serif;
+  max-width: 900px;
+  margin: 40px auto;
+  background: linear-gradient(135deg, #050618 0%, #0a0f2c 40%, #1a0033 100%);
+  color: #e0e7ff;
+  overflow-x: hidden;
+  position: relative;
+  background-attachment: fixed;
+}
+
+/* Animated gradient background */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  background: linear-gradient(135deg, #030b3a, #120052, #002a5c, #1a0033);
+  background-size: 400% 400%;
+  animation: bgShift 10s ease infinite;
+  opacity: 0.9;
+}
+
+@keyframes bgShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+h1 {
+  text-align: center;
+  font-size: 2.5em;
+  color: #00eaff;
+  text-shadow: 0 0 20px #00eaff, 0 0 40px #7b2ff7;
+  margin-bottom: 40px;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #00eaff, #8b2fff, #00f5ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: textGlow 3s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow {
+  from { text-shadow: 0 0 10px #00eaff, 0 0 20px #7b2ff7; }
+  to { text-shadow: 0 0 25px #00f5ff, 0 0 45px #b266ff; }
+}
+
+/* Card Containers */
+.card {
+  background: rgba(10, 20, 50, 0.7);
+  border: 1px solid rgba(0, 230, 255, 0.3);
+  padding: 25px;
+  margin-bottom: 25px;
+  border-radius: 16px;
+  box-shadow: 0 0 25px rgba(0, 180, 255, 0.15), inset 0 0 20px rgba(80, 0, 255, 0.1);
+  transition: all 0.4s ease;
+  backdrop-filter: blur(12px);
+}
+.card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 0 35px rgba(0, 230, 255, 0.6), 0 0 45px rgba(100, 0, 255, 0.5);
+  border-color: rgba(0, 230, 255, 0.6);
+}
+
+/* Input Fields */
+input[type="file"], input[type="text"] {
+  background: rgba(10, 15, 40, 0.9);
+  color: #e0f7fa;
+  padding: 10px;
+  width: 80%;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 230, 255, 0.4);
+  margin-bottom: 15px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+input[type="file"]:focus, input[type="text"]:focus {
+  box-shadow: 0 0 15px #00e6ff;
+  border-color: #00e6ff;
+}
+input::placeholder {
+  color: #0e6072;
+}
+
+/* Buttons */
+button {
+  background: linear-gradient(135deg, #00e6ff, #7b2ff7);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  letter-spacing: 0.5px;
+  box-shadow: 0 0 15px rgba(0, 200, 255, 0.4);
+  transition: all 0.4s ease;
+}
+button:hover {
+  background: linear-gradient(135deg, #00f5ff, #a45cff);
+  box-shadow: 0 0 25px rgba(0, 255, 255, 0.8), 0 0 35px rgba(150, 0, 255, 0.7);
+  transform: scale(1.06);
+}
+
+/* Result Boxes */
+pre {
+  background: rgba(5, 10, 25, 0.85);
+  color: #bfe9ff;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 180, 255, 0.3);
+  overflow: auto;
+  box-shadow: inset 0 0 10px rgba(0, 230, 255, 0.15);
+}
+
+/* Link Style */
+a {
+  color: #00e6ff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.3s;
+}
+a:hover {
+  color: #b084ff;
+  text-shadow: 0 0 8px #00e6ff, 0 0 15px #8b2fff;
+}
+
+/* Floating Animation for Cards */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+.card:nth-child(odd) {
+  animation: float 6s ease-in-out infinite;
+}
+
+  </style>
+</head>
+<body>
+  <h1>EduChain+ — Admin Dashboard</h1>
+
+  <div class="card">
+    <h3> Issue New Certificate</h3>
+    <input id="name" placeholder="Student Name" />
+    <input id="course" placeholder="Course Name" />
+    <input id="grade" placeholder="Grade" />
+    <input id="issueFile" type="file" />
+    <button id="issueBtn">Upload & Issue</button>
+    <pre id="issueResult"></pre>
+  </div>
+
+  <div class="card">
+    <h3> Revoke Certificate</h3>
+    <input id="revokeHash" placeholder="Enter document hash (0x...)" />
+    <button id="revokeBtn">Revoke</button>
+    <pre id="revokeResult"></pre>
+  </div>
+
+  <div class="card" style="text-align:center;">
+    <a href="index.html">Go to Verifier</a>
+  </div>
+
+  <script type="module">
+    import { ethers } from "https://cdn.jsdelivr.net/npm/ethers@6.6.0/dist/ethers.min.js";
+    const CONTRACT_ADDRESS = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+    const CONTRACT_ABI = ["function revokeCertificate(bytes32) external"];
+
+    async function getSignerContract() {
+      if (!window.ethereum) throw new Error("Install MetaMask!");
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      const provider = new ethers.BrowserProvider(window.ethereum);
+      const signer = await provider.getSigner();
+      return new ethers.Contract(CONTRACT_ADDRESS, CONTRACT_ABI, signer);
+    }
+
+    document.getElementById("issueBtn").onclick = async () => {
+      const file = document.getElementById("issueFile").files[0];
+      const name = document.getElementById("name").value;
+      const course = document.getElementById("course").value;
+      const grade = document.getElementById("grade").value;
+      if (!file || !name || !course || !grade)
+        return alert("Please fill all fields and upload a file!");
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("name", name);
+      formData.append("course", course);
+      formData.append("grade", grade);
+
+      const resultBox = document.getElementById("issueResult");
+      resultBox.textContent = "⏳ Uploading to IPFS and issuing certificate...";
+
+      try {
+        const res = await fetch("http://localhost:3001/upload", { method: "POST", body: formData });
+        const data = await res.json();
+        resultBox.innerHTML = `
+          ✅ <strong>Certificate Issued!</strong><br><br>
+          <b>IPFS File:</b> <a href="https://gateway.pinata.cloud/ipfs/${data.fileCid}" target="_blank">${data.fileCid}</a><br>
+          <b>Metadata:</b> <a href="https://gateway.pinata.cloud/ipfs/${data.metadataCid}" target="_blank">${data.metadataCid}</a><br>
+          <b>PDF Certificate:</b> <a href="https://gateway.pinata.cloud/ipfs/${data.pdfCid}" target="_blank">${data.pdfCid}</a><br>
+          <b>Doc Hash:</b> ${data.docHash}<br>
+          <b>Tx:</b> ${data.tx}
+        `;
+      } catch (err) {
+        resultBox.textContent = "❌ Error: " + err.message;
+      }
+    };
+
+    document.getElementById("revokeBtn").onclick = async () => {
+      const hash = document.getElementById("revokeHash").value.trim();
+      const resultBox = document.getElementById("revokeResult");
+      if (!hash) return alert("Enter hash to revoke!");
+      try {
+        const contract = await getSignerContract();
+        const tx = await contract.revokeCertificate(hash);
+        await tx.wait();
+        resultBox.textContent = `✅ Certificate revoked!\nTx: ${tx.hash}`;
+      } catch (err) {
+        resultBox.textContent = "❌ Error: " + err.message;
+      }
+    };
+  </script>
+</body>
+</html>
